@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+</head>
+<body>
+    <input type="text" id="inputText" placeholder="语音内容">
+    <button id="startVoice">语音输入</button>
+    <br>
+    语速调节：
+    <input type="range" id="speed" min="0.5" max="2" step="0.1" value="1">
+    <select id="voiceSelect">
+        <option value="female">女声</option>
+        <option value="male">男声</option>
+    </select>
+    <button id="readBtn">朗读AI回复</button>
+    <div id="reply">等待对话</div>
+
+    <script>
+        // 语音识别
+        const recognition = new webkitSpeechRecognition();
+        recognition.lang = 'zh-CN';
+
+        document.getElementById('startVoice').onclick = () => {
+            recognition.start();
+        }
+
+        // 识别完成后，自动生成AI回复
+        recognition.onresult = function (e) {
+            let talk = e.results[0][0].transcript;
+            document.getElementById('inputText').value = talk;
+            
+            // 简单对话自动回复
+            let answer = "";
+            if (talk.includes("你好")) {
+                answer = "你好呀，很高兴认识你！";
+            } else if (talk.includes("干什么")) {
+                answer = "我在这里陪你聊天。";
+            } else {
+                answer = "我收到你的消息啦！";
+            }
+            document.getElementById('reply').innerText = answer;
+        }
+
+        // 语音朗读+切换男女声音色
+        document.getElementById('readBtn').onclick = function () {
+            let text = document.getElementById('reply').innerText;
+            let utter = new SpeechSynthesisUtterance(text);
+            utter.lang = "zh-CN";
+            utter.rate = document.getElementById('speed').value;
+
+            // 切换男声女声
+            let voices = window.speechSynthesis.getVoices();
+            if (document.getElementById('voiceSelect').value === 'male') {
+                utter.voice = voices[0];
+            } else {
+                utter.voice = voices[1];
+            }
+            window.speechSynthesis.speak(utter);
+        }
+
+        // 预加载音色
+        window.speechSynthesis.onvoiceschanged = () => {
+            window.speechSynthesis.getVoices();
+        }
+    </script>
+</body>
+</html>
